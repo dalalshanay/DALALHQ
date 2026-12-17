@@ -26,6 +26,20 @@ test -L "$links/remember"
 test -L "$links/sync-memory"
 test -d memory/projects
 test -d memory/misc
+test ! -e "$links/design-ui"
+test ! -e "$links/test-and-fix"
+
+# Local workflows need no network and survive a catalog refresh.
+scripts/setup.sh --pack workflows
+scripts/update.sh
+for name in design-ui test-and-fix; do
+  test "$links/$name" -ef "skills/$name"
+  grep -qx "name: $name" "$links/$name/SKILL.md"
+done
+scripts/uninstall.sh
+test ! -L "$links/design-ui"
+test ! -L "$links/test-and-fix"
+scripts/setup.sh
 
 mkdir -p "$tmp/source/skills/demo"
 git init -q "$tmp/source"
@@ -37,6 +51,8 @@ for version in one two; do
   ref=$(git -C "$tmp/source" rev-parse HEAD)
   echo '{"sources":[{"source":"example/source","ref":"'$ref'","skills":[{"name":"demo","path":"skills/demo","enabled":true}]}]}' > skills/skills.json
   scripts/update.sh
+  test ! -L "$links/design-ui"
+  test ! -L "$links/test-and-fix"
   grep -qx "$version" "$links/demo/SKILL.md"
 done
 # Packs persist only after a successful setup. Overlapping selections are additive.

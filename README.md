@@ -79,11 +79,10 @@ Send `$remember only the decisions about Orbit`. The skill refreshes your notes,
 
 | Choose what to share | How to use it |
 | --- | --- |
-| [49 community skills](skills/README.md) | Select individual skills or preview a [pack](skills/README.md#packs) with `./scripts/setup.sh --pack essentials --dry-run`. |
-| [12 gstack workflows](skills/README.md#garry-tan-and-gstack) | Use Garry Tan’s own installer for Codex support. |
+| [12 skills](skills/README.md) | Two memory skills, two optional workflows and eight community skills. Preview the workflows with `./scripts/setup.sh --pack workflows --dry-run`. |
 | [11 MCP servers](mcps/README.md) | Pick a configuration and connect it in the target T3 Code project. |
 | [Shared agent rules](settings/README.md) | Edit [AGENTS.md](AGENTS.md) for Codex, Claude Code, and Gemini CLI. |
 
-Community skills and MCP servers start disabled. The setup scripts manage Codex skill links. They leave MCP connections and other projects' instructions alone.
+Only the two memory skills are enabled by default. MCP servers start disabled. The setup scripts manage Codex skill links. They leave MCP connections and other projects' instructions alone.
 
 [Manage or remove skills](scripts/README.md#commands) · [Troubleshoot setup](scripts/README.md#troubleshooting)

@@ -16,34 +16,8 @@
       "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "skills": [
         {
-          "name": "frontend-design",
-          "path": "skills/frontend-design",
-          "enabled": false
-        },
-        {
-          "name": "mcp-builder",
-          "path": "skills/mcp-builder",
-          "enabled": false
-        },
-        {
           "name": "skill-creator",
           "path": "skills/skill-creator",
-          "enabled": false
-        },
-        {
-          "name": "webapp-testing",
-          "path": "skills/webapp-testing",
-          "enabled": false
-        }
-      ]
-    },
-    {
-      "source": "leonxlnx/taste-skill",
-      "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
-      "skills": [
-        {
-          "name": "design-taste-frontend",
-          "path": "skills/taste-skill",
           "enabled": false
         }
       ]
@@ -63,126 +37,8 @@
           "enabled": false
         },
         {
-          "name": "handoff",
-          "path": "skills/productivity/handoff",
-          "enabled": false
-        },
-        {
-          "name": "prototype",
-          "path": "skills/engineering/prototype",
-          "enabled": false
-        },
-        {
           "name": "research",
           "path": "skills/engineering/research",
-          "enabled": false
-        },
-        {
-          "name": "to-spec",
-          "path": "skills/engineering/to-spec",
-          "enabled": false
-        },
-        {
-          "name": "improve-codebase-architecture",
-          "path": "skills/engineering/improve-codebase-architecture",
-          "enabled": false
-        },
-        {
-          "name": "domain-modeling",
-          "path": "skills/engineering/domain-modeling",
-          "enabled": false
-        },
-        {
-          "name": "diagnosing-bugs",
-          "path": "skills/engineering/diagnosing-bugs",
-          "enabled": false
-        },
-        {
-          "name": "to-tickets",
-          "path": "skills/engineering/to-tickets",
-          "enabled": false
-        },
-        {
-          "name": "triage",
-          "path": "skills/engineering/triage",
-          "enabled": false
-        },
-        {
-          "name": "teach",
-          "path": "skills/productivity/teach",
-          "enabled": false
-        },
-        {
-          "name": "writing-for-agents",
-          "path": "skills/productivity/writing-for-agents",
-          "enabled": false
-        }
-      ]
-    },
-    {
-      "source": "obra/superpowers",
-      "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",
-      "skills": [
-        {
-          "name": "brainstorming",
-          "path": "skills/brainstorming",
-          "enabled": false
-        },
-        {
-          "name": "requesting-code-review",
-          "path": "skills/requesting-code-review",
-          "enabled": false
-        },
-        {
-          "name": "systematic-debugging",
-          "path": "skills/systematic-debugging",
-          "enabled": false
-        },
-        {
-          "name": "test-driven-development",
-          "path": "skills/test-driven-development",
-          "enabled": false
-        },
-        {
-          "name": "using-superpowers",
-          "path": "skills/using-superpowers",
-          "enabled": false
-        },
-        {
-          "name": "verification-before-completion",
-          "path": "skills/verification-before-completion",
-          "enabled": false
-        },
-        {
-          "name": "writing-plans",
-          "path": "skills/writing-plans",
-          "enabled": false
-        }
-      ]
-    },
-    {
-      "source": "remotion-dev/skills",
-      "ref": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
-      "skills": [
-        {
-          "name": "remotion-best-practices",
-          "path": "skills/remotion-best-practices",
-          "enabled": false
-        }
-      ]
-    },
-    {
-      "source": "vercel-labs/agent-skills",
-      "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",
-      "skills": [
-        {
-          "name": "vercel-react-best-practices",
-          "path": "skills/react-best-practices",
-          "enabled": false
-        },
-        {
-          "name": "web-design-guidelines",
-          "path": "skills/web-design-guidelines",
           "enabled": false
         }
       ]
@@ -217,147 +73,32 @@
           "name": "deslop",
           "path": "skills/deslop",
           "enabled": false
-        },
-        {
-          "name": "dogfood",
-          "path": "skills/dogfood",
-          "enabled": false
-        },
-        {
-          "name": "harden",
-          "path": "skills/harden",
-          "enabled": false
-        },
-        {
-          "name": "context",
-          "path": "skills/context",
-          "enabled": false
-        },
-        {
-          "name": "instrument",
-          "path": "skills/instrument",
-          "enabled": false
-        },
-        {
-          "name": "discoverability",
-          "path": "skills/discoverability",
-          "enabled": false
-        },
-        {
-          "name": "web-design",
-          "path": "skills/web-design",
-          "enabled": false
-        },
-        {
-          "name": "web-graphics",
-          "path": "skills/web-graphics",
-          "enabled": false
-        },
-        {
-          "name": "launch",
-          "path": "skills/launch",
-          "enabled": false
-        },
-        {
-          "name": "oneshot",
-          "path": "skills/oneshot",
-          "enabled": false
-        }
-      ]
-    },
-    {
-      "source": "steipete/agent-scripts",
-      "ref": "ee5f52261134b24267290a093c390674bc7c03ff",
-      "skills": [
-        {
-          "name": "skill-cleaner",
-          "path": "skills/skill-cleaner",
-          "enabled": false
-        },
-        {
-          "name": "create-cli",
-          "path": "skills/create-cli",
-          "enabled": false
-        },
-        {
-          "name": "markdown-converter",
-          "path": "skills/markdown-converter",
-          "enabled": false
-        },
-        {
-          "name": "oracle",
-          "path": "skills/oracle",
-          "enabled": false
-        },
-        {
-          "name": "github-deep-review",
-          "path": "skills/github-deep-review",
-          "enabled": false
-        },
-        {
-          "name": "project-structure",
-          "path": "skills/project-structure",
-          "enabled": false
-        },
-        {
-          "name": "agent-transcript",
-          "path": "skills/agent-transcript",
-          "enabled": false
-        },
-        {
-          "name": "codex-debugging",
-          "path": "skills/codex-debugging",
-          "enabled": false
         }
       ]
     }
   ],
   "packs": {
-    "karpathy": [
-      "karpathy-guidelines"
-    ],
-    "pocock": [
-      "prototype",
-      "research",
-      "to-spec",
-      "improve-codebase-architecture",
-      "domain-modeling",
-      "diagnosing-bugs",
-      "to-tickets",
-      "triage",
-      "teach",
-      "writing-for-agents"
-    ],
-    "astack": [
-      "deslop",
-      "dogfood",
-      "harden",
-      "context",
-      "instrument",
-      "discoverability",
-      "web-design",
-      "web-graphics",
-      "launch",
-      "oneshot"
-    ],
-    "steipete": [
-      "skill-cleaner",
-      "create-cli",
-      "markdown-converter",
-      "oracle",
-      "github-deep-review",
-      "project-structure",
-      "agent-transcript",
-      "codex-debugging"
+    "workflows": [
+      "design-ui",
+      "test-and-fix"
     ],
     "essentials": [
+      "design-ui",
+      "test-and-fix",
       "karpathy-guidelines",
-      "skill-cleaner",
       "deslop",
-      "prototype",
       "research",
-      "dogfood",
-      "markdown-converter"
+      "grill-me"
     ]
-  }
+  },
+  "local": [
+    {
+      "name": "design-ui",
+      "enabled": false
+    },
+    {
+      "name": "test-and-fix",
+      "enabled": false
+    }
+  ]
 }

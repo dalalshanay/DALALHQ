@@ -23,20 +23,28 @@ def git(folder, *args):
 def selection(catalog, packs):
     result = BUILTINS.copy()
     requested = {name for pack in packs for name in catalog["packs"][pack]}
+
+    def select(skill, target):
+        name = skill["name"]
+        if name in requested:
+            skill["enabled"] = True
+        if skill["enabled"] is not True:
+            return
+        if not re.fullmatch("[a-z0-9-]+", name) or name in result:
+            raise ValueError(f"Invalid or duplicate skill: {name}")
+        result[name] = target
+
+    for skill in catalog.get("local", []):
+        select(skill, ROOT / "skills" / skill["name"])
     for source in catalog["sources"]:
         repo, ref = source["source"], source["ref"]
         if not (re.fullmatch(r"[\w-]+/[\w.-]+", repo) and re.fullmatch("[0-9a-f]{40}", ref)):
             raise ValueError(f"Invalid GitHub source or pin: {repo} {ref}")
         for skill in source["skills"]:
-            name, path = skill["name"], skill["path"]
-            if name in requested:
-                skill["enabled"] = True
-            if skill["enabled"] is not True:
-                continue
-            if (not re.fullmatch("[a-z0-9-]+", name) or name in result
-                    or not re.fullmatch(r"skills/[\w/-]+", path)):
-                raise ValueError(f"Invalid or duplicate skill: {name} ({path})")
-            result[name] = CACHE / repo / ref / path
+            path = skill["path"]
+            if not re.fullmatch(r"skills/[\w/-]+", path):
+                raise ValueError(f"Invalid skill path: {path}")
+            select(skill, CACHE / repo / ref / path)
     missing = requested.difference(result)
     if missing:
         raise ValueError(f"Unknown skills in pack: {', '.join(sorted(missing))}")
@@ -44,7 +52,10 @@ def selection(catalog, packs):
 
 
 def prepare(target):
-    if target in BUILTINS.values():
+    if target.parent == ROOT / "skills":
+        entry = target / "SKILL.md"
+        if target.resolve() != target or not entry.is_file() or entry.is_symlink():
+            raise ValueError(f"Check the local skill folder: {target}")
         return
     owner, repo, ref = target.relative_to(CACHE).parts[:3]
     checkout = CACHE / owner / repo / ref
@@ -64,7 +75,7 @@ def managed(link):
     if not link.is_symlink():
         return False
     target = Path(os.readlink(link))
-    if target == BUILTINS.get(link.name):
+    if target == ROOT / "skills" / link.name:
         return True
     return CACHE in target.parents and ".." not in target.parts and bool(
         re.fullmatch(r"[\w-]+/[\w.-]+/[0-9a-f]{40}/skills/[\w/-]+", str(target.relative_to(CACHE)))

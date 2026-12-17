@@ -8,12 +8,12 @@ Run these commands from the WIZZHQ root. Each script accepts `--dry-run` to prev
 
 | Command | What changes |
 | --- | --- |
-| `./scripts/setup.sh` | Create missing memory, link both memory skills, and add or refresh enabled community skills. |
-| `./scripts/setup.sh --pack essentials` | Add seven skills and save their flags in [skills.json](../skills/skills.json). See [available packs](../skills/README.md#packs). |
+| `./scripts/setup.sh` | Create missing memory, link both memory skills, and add or refresh selected skills. |
+| `./scripts/setup.sh --pack essentials` | Add six skills and save their flags in [skills.json](../skills/skills.json). See [available packs](../skills/README.md#packs). |
 | `./scripts/update.sh` | Run the same setup and remove this checkout's links for skills you disabled. |
 | `./scripts/uninstall.sh` | Remove this checkout's skill links. Keep your notes, downloaded files, and settings. |
 
-Setup and update read [skills.json](../skills/skills.json). They fetch the pinned Git revisions into `.wizzhq/` and link the selected folders into `~/.agents/skills/`. Update uses the pins in your local checkout. To change versions, [review the source and edit the pin](../skills/README.md#maintain-your-fork).
+Setup and update read [skills.json](../skills/skills.json). They link local skills directly. For community skills they fetch the pinned Git revisions into `.wizzhq/` and link the selected folders into `~/.agents/skills/`. Update uses the pins in your local checkout. To change versions, [review the source and edit the pin](../skills/README.md#maintain-your-fork).
 
 **Moving your clone?** Run uninstall before moving it, then run setup from the new location. Keep the ignored `memory/` and `.wizzhq/` folders with the clone.
 
