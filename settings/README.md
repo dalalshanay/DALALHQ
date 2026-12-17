@@ -39,4 +39,4 @@ Start a new session with the intended agent in the target project. Ask it the fo
 
 > Without opening any files, what do the project instructions say to do if the remember skill is unavailable?
 
-Expect a short draft and no guessed memory path. If the answer differs, check which instruction files your provider loads and whether a local override applies. Copying rules does not install [the memory skill](../README.md#4-link-the-skill-for-codex) or connect [MCP servers](../mcps/README.md).
+Expect a short draft and no guessed memory path. If the answer differs, check which instruction files your provider loads and whether a local override applies. Copying rules does not install [the memory skill](../README.md#3-set-up-memory-and-skills) or connect [MCP servers](../mcps/README.md).

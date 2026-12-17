@@ -46,32 +46,17 @@ Pick a skill by task. Each link opens its instructions at the exact revision lis
 
 ## Setup
 
-In your fork, set `enabled` to `true` for the skills you want to keep on your list. This records your choices only. All entries start disabled. Check your agent's existing skills first to avoid duplicates.
+Review the linked instructions and any scripts first. Some skills need companion tools or guides. Check your agent's existing skills to avoid name conflicts.
 
-### Try one skill with Codex
-
-Review the linked instructions and any scripts before installing. Some skills depend on other tools or companion skills. For example, the Remotion entry points to separate guides.
-
-This example links `grill-me` at its recorded revision. Run it once in Bash. It stops if the checkout or skill destination already exists.
+In your fork, change `enabled` to `true` for the skills you want in [skills.json](skills.json). Run these commands from the WIZZHQ root.
 
 ```bash
-(
-  set -eu
-  checkout="$HOME/.local/share/wizzhq/mattpocock-skills"
-  link="$HOME/.agents/skills/grill-me"
-  mkdir -p "$(dirname "$checkout")" "$(dirname "$link")"
-  if [[ -e "$link" || -L "$link" || -e "$checkout" || -L "$checkout" ]]; then
-    echo "Check the existing skill or checkout first."
-    exit 1
-  fi
-  git clone --no-checkout https://github.com/mattpocock/skills.git "$checkout"
-  git -C "$checkout" checkout --detach 61703f8f71d668e40369940cc95e0d758d02e67b
-  ln -s "$checkout/skills/productivity/grill-me" "$link"
-)
+./scripts/update.sh --dry-run
+./scripts/update.sh
 ```
 
-Open a fresh Codex chat in T3 Code and try `$grill-me Ask me about my project plan.` Keep the checkout in place while using the link. To remove this link, run `unlink "$HOME/.agents/skills/grill-me"` after confirming it points to the checkout you created.
+For example, enable `grill-me`, then open a fresh Codex chat and try `$grill-me Ask me about my project plan.` To remove it, set its flag to `false` and run update again. See [setup management](../README.md#manage-your-setup) for details.
 
 ### Maintain your fork
 
-Each source groups skills by GitHub repository and commit (`ref`). Use `path` to locate the folder and `name` to invoke the skill. When updating a source, check every listed folder at the new commit and update its links here. An existing checkout stays on its current revision until you change it.
+Each source groups skills by GitHub repository and commit (`ref`). Use `path` to locate the folder and `name` to invoke the skill. When updating a source, check every listed folder at the new commit and update its links here. Run update to use the new revision.

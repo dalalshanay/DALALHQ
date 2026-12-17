@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Exercise all three commands against a disposable home and local Git fixture.
+set -eu
+cd "$(dirname "$0")/.."
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
+export HOME="$tmp/test home" GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
+mkdir -p "$HOME" "$tmp/fork"
+cp -R .gitignore MEMORY.example.md skills scripts "$tmp/fork/"
+cd "$tmp/fork"
+git init -q
+links="$HOME/.agents/skills"
+scripts/setup.sh --dry-run
+test ! -e MEMORY.md && test ! -e "$links" || exit 1
+scripts/setup.sh
+echo personal >> MEMORY.md
+scripts/setup.sh
+test "$(bash "$links/remember/scripts/memory-path.sh")" = "$(pwd -P)/MEMORY.md"
+
+mkdir -p "$tmp/source/skills/demo"
+git init -q "$tmp/source"
+git config --global url."file://$tmp/source".insteadOf https://github.com/example/source.git
+for version in one two; do
+  echo "$version" > "$tmp/source/skills/demo/SKILL.md"
+  git -C "$tmp/source" add .
+  git -C "$tmp/source" -c user.name=test -c user.email=test@example.org commit -qm "$version"
+  ref=$(git -C "$tmp/source" rev-parse HEAD)
+  echo '{"sources":[{"source":"example/source","ref":"'$ref'","skills":[{"name":"demo","path":"skills/demo","enabled":true}]}]}' > skills/skills.json
+  scripts/update.sh
+  grep -qx "$version" "$links/demo/SKILL.md"
+done
+echo '{"sources":[]}' > skills/skills.json
+scripts/update.sh
+test ! -L "$links/demo"
+scripts/uninstall.sh
+test ! -L "$links/remember"
+grep -qx personal MEMORY.md
+mkdir "$links/remember"
+if scripts/setup.sh; then exit 1; fi
+scripts/uninstall.sh
+test -d "$links/remember"
+echo "Setup checks passed."
