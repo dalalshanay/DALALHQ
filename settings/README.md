@@ -1,44 +1,41 @@
-[WIZZHQ](../README.md) / Agent settings
+[WIZZHQ](../README.md) / Settings
 
-# Shared agent settings
+# Settings
 
-Edit [AGENTS.md](../AGENTS.md) in your fork to change how agents communicate, handle project work, and use memory. These preferences apply to the checkout where the files live. They do not change T3 Code's global settings.
+Run commands from your WIZZHQ checkout. `./scripts/settings.sh` shows the built-in skills, saved selections, available packs, Codex rule link and memory configuration. It makes no network requests. “Configured” means this checkout has a saved memory connection. Check live access with `$github-memory status`.
 
-| Agent | Project file | How it loads the rules |
-| --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/guides/agents-md/) | [AGENTS.md](../AGENTS.md) | Reads the shared file directly. A local AGENTS.override.md can take precedence. |
-| [Claude Code](https://code.claude.com/docs/en/memory) | [CLAUDE.md](../CLAUDE.md) | Imports the adjacent AGENTS.md. |
-| [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) | [GEMINI.md](../GEMINI.md) | Imports the same file with a relative path. |
-
-## Use the rules in another project
-
-Open that project in T3 Code. To try the rules once, give the agent the absolute path to your fork's AGENTS.md and ask it to follow that file for this chat.
-
-For ongoing use, copy the three files together. Run this Bash block from the WIZZHQ root after replacing the example path. It stops before copying if any target file already exists.
+## Choose skills
 
 ```bash
-(
-  set -eu
-  project="/absolute/path/to/your/project"
-  test -d "$project" || { echo "Set project to an existing directory."; exit 1; }
-  for file in AGENTS.md CLAUDE.md GEMINI.md; do
-    if [[ -e "$project/$file" || -L "$project/$file" ]]; then
-      echo "Found $file. Merge the rules manually."
-      exit 1
-    fi
-  done
-  cp -n AGENTS.md CLAUDE.md GEMINI.md "$project/"
-)
+./scripts/settings.sh --enable design-ui test-and-fix
+./scripts/settings.sh --disable design-ui
+./scripts/update.sh --dry-run
+./scripts/update.sh
 ```
 
-If the project has its own rules, merge only the preferences you want into its AGENTS.md. Preserve project-specific instructions. Add the import line from each wrapper only if that agent doesn't already load the shared rules.
+The first two commands save choices in [skills.json](../skills/skills.json). This example leaves only `test-and-fix` enabled from the pair. Update applies your saved choices. For groups, [setup with a pack](../skills/README.md#packs) selects and links skills in one step.
 
-Copies are snapshots. Review changes in your fork before copying updates. These files can be committed to a shared project, so keep personal notes in your private memory file.
+Commit and push the catalog to share selections across devices. [Refresh your fork](../scripts/README.md#refresh-your-setup) on the other device.
 
-## Check a fresh chat
+## Short replies
 
-Start a new session with the intended agent in the target project. Ask it the following question.
+Edit [AGENTS.md](../AGENTS.md) to customize the rules. Within this checkout, [Codex](https://developers.openai.com/codex/guides/agents-md/) reads that file. [Claude Code](https://code.claude.com/docs/en/memory) and [Gemini CLI](https://geminicli.com/docs/cli/gemini-md/) use the adjacent import files.
 
-> Without opening any files, what do the project instructions say to do if the remember skill is unavailable?
+To apply the same instructions to Codex across projects on this machine, run the following.
 
-Expect a short draft and no guessed memory path. If the answer differs, check which instruction files your provider loads and whether a local override applies. Copying rules does not install [the memory skill](../README.md#quick-start) or connect [MCP servers](../mcps/README.md).
+```bash
+./scripts/settings.sh --rules on --dry-run
+./scripts/settings.sh --rules on
+```
+
+This links the file into `$CODEX_HOME/AGENTS.md` or `~/.codex/AGENTS.md`. Review changes from your fork before updating. A linked file changes with the checkout. Existing files are preserved. If one already exists, merge the preferences you want manually. Project instructions and overrides can take precedence.
+
+Run `./scripts/settings.sh --rules off` to remove only this checkout’s link. Open a fresh chat after changing instructions.
+
+## One project only
+
+For another project, copy [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md) and [GEMINI.md](../GEMINI.md) together. Merge existing instructions instead of overwriting them. Copies stay independent of future updates.
+
+## What stays on each device
+
+Git credentials, memory encryption keys, skill links, global rule links and [MCP connections](../mcps/README.md) stay local. Connect each device separately.

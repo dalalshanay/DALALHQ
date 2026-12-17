@@ -27,6 +27,8 @@ def valid(name):
 
 
 def snapshot():
+    if MEMORY.is_symlink():
+        raise ValueError("Memory must not be a symlink.")
     notes = {}
     for file in MEMORY.rglob("*"):
         name = file.relative_to(MEMORY).as_posix()
@@ -107,24 +109,35 @@ def publish(cipher, parent, notes):
     return commit
 
 
-def reconcile(action, paths, base, local, remote):
-    result = remote.copy()
-    downloads, pending, conflicts = [], [], []
-    if any(not valid(path) or (path not in local and path not in base) for path in paths):
-        raise ValueError("Specify paths relative to memory/, such as projects/orbit.md.")
+def changes(base, local, remote):
+    """Classify edits once so previews and synchronization agree."""
     for name in sorted(set(base) | set(local) | set(remote)):
         old, ours, theirs = base.get(name), local.get(name), remote.get(name)
         if ours == theirs:
             continue
         if ours == old or (name == "user.md" and old is None and theirs is not None and ours == USER_TEMPLATE):
-            downloads.append(name)
+            yield name, "Incoming"
         elif theirs != old:
+            yield name, "Conflict"
+        else:
+            yield name, "Upload" if ours is not None else "Delete on GitHub"
+
+
+def reconcile(action, paths, base, local, remote):
+    result = remote.copy()
+    downloads, pending, conflicts = [], [], []
+    if any(not valid(path) or (path not in local and path not in base) for path in paths):
+        raise ValueError("Specify paths relative to memory/, such as projects/orbit.md.")
+    for name, kind in changes(base, local, remote):
+        if kind == "Incoming":
+            downloads.append(name)
+        elif kind == "Conflict":
             conflicts.append(name)
         elif action == "save" and (not paths or name in paths):
-            if ours is None:
-                result.pop(name)
+            if name in local:
+                result[name] = local[name]
             else:
-                result[name] = ours
+                result.pop(name)
         else:
             pending.append(name)
     if conflicts:
@@ -137,7 +150,8 @@ def reconcile(action, paths, base, local, remote):
 
 
 def sync(action, paths=()):
-    initialize()
+    if action not in ("remote", "compare", "status"):
+        initialize()
     if CACHE.is_symlink() or STATE.is_symlink():
         raise ValueError("Unsafe sync state path.")
     CACHE.mkdir(exist_ok=True)
@@ -158,16 +172,29 @@ def sync(action, paths=()):
             if not head:
                 raise ValueError("Remote memory branch missing. Check origin.")
             git("merge-base", "--is-ancestor", previous, head)
-        cipher = cipher_for(repo, not head and not previous)
+        cipher = cipher_for(repo, action == "connect" and not head and not previous)
         remote = decrypt(cipher, head)
-        base = remote if head == previous else decrypt(cipher, previous)
-        local = snapshot()
-        if action == "compare":
+        if action in ("remote", "compare"):
+            if not paths:
+                print("\n".join(sorted(remote)) or "No notes on GitHub yet.")
             for name in paths:
                 if not valid(name):
                     raise ValueError("Invalid memory path.")
+                if action == "remote" and name not in remote:
+                    raise ValueError(f"No GitHub note named {name}.")
                 print(name, remote.get(name, "(deleted)"), sep="\n")
             return
+        base = remote if head == previous else decrypt(cipher, previous)
+        local = snapshot()
+        if action == "status":
+            print(f"{repo} | wizzhq-memory")
+            for name, label in changes(base, local, remote):
+                print(f"{label}: {name}")
+            if local == remote:
+                print("Up to date.")
+            return
+        if action == "push":
+            action = "save"
         result, downloads, pending = reconcile(action, paths, base, local, remote)
         if snapshot() != local:
             raise ValueError("Notes changed during sync. Retry.")
@@ -190,11 +217,18 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("connect", help="Bind this device to origin and restore existing notes")
     sub.add_parser("pull")
+    sub.add_parser("status", help="Preview differences without changing any notes")
+    sub.add_parser("remote", help="List GitHub notes or read specific files without pulling").add_argument("paths", nargs="*")
+    push = sub.add_parser("push", help="Publish named notes or explicitly select all changes")
+    push.add_argument("paths", nargs="*")
+    push.add_argument("--all", action="store_true", help="Include all local edits and deletions")
     sub.add_parser("compare", help="Read remote notes for conflict resolution").add_argument("paths", nargs="+")
     sub.add_parser("before", help="Refresh before an agent edit, allowing local-only use")
     sub.add_parser("save").add_argument("paths", nargs="*", help="Note paths relative to memory/")
     sub.add_parser("watch", help="Save manual edits while this process runs")
     args = parser.parse_args()
+    if args.action == "push" and bool(args.paths) == args.all:
+        push.error("Choose note paths or --all.")
     if args.action == "watch":
         sync("pull")
         previous = None

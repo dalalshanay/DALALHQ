@@ -2,13 +2,15 @@
 
 # Skills
 
-WIZZHQ includes two memory skills by default. Choose from two local workflows and eight pinned community skills when you need them.
+WIZZHQ includes three memory skills and a swarm coordinator by default. Choose from two local workflows and eight pinned community skills when you need them.
 
-## Memory
+## Built in
 
 | Skill | When to use it |
 | --- | --- |
 | [remember](remember/SKILL.md) | Save confirmed facts and push the edited notes when connected. |
+| [github-memory](github-memory/SKILL.md) | Read the remote version or upload local edits to your fork. |
+| [swarm](swarm/SKILL.md) | Choose available agents before splitting a task. |
 | [sync-memory](sync-memory/SKILL.md) | Refresh notes from another device without publishing changes. |
 
 ## Local workflows
@@ -51,9 +53,10 @@ Preview a pack from the WIZZHQ root. Run setup to save its selections in [skills
 
 ## Setup
 
-For individual skills, change their `enabled` flags in [skills.json](skills.json). Preview the update before applying it. Update removes links managed by this checkout for disabled or retired skills. Independently installed skills stay in place.
+Use [settings](../settings/README.md) to change individual skills. Preview the update before applying it. Update removes links managed by this checkout for disabled or retired skills. Independently installed skills stay in place.
 
 ```bash
+./scripts/settings.sh --enable test-and-fix
 ./scripts/update.sh --dry-run
 ./scripts/update.sh
 ```

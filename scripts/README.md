@@ -2,20 +2,22 @@
 
 # Manage your setup
 
-Run these commands from the WIZZHQ root. Each script accepts `--dry-run` to preview link changes without writing files or fetching skills.
+Run these commands from the WIZZHQ root. Each setup command below accepts `--dry-run` to preview link changes without writing files or fetching skills.
 
 ## Commands
 
 | Command | What changes |
 | --- | --- |
-| `./scripts/setup.sh` | Create missing memory, link both memory skills, and add or refresh selected skills. |
+| `./scripts/setup.sh` | Create missing memory, link the four built-in skills, and add or refresh selected skills. |
 | `./scripts/setup.sh --pack essentials` | Add six skills and save their flags in [skills.json](../skills/skills.json). See [available packs](../skills/README.md#packs). |
 | `./scripts/update.sh` | Run the same setup and remove this checkout's links for skills you disabled. |
-| `./scripts/uninstall.sh` | Remove this checkout's skill links. Keep your notes, downloaded files, and settings. |
+| `./scripts/uninstall.sh` | Remove this checkout’s skill links and optional Codex rule link. Keep notes, downloads and selections. |
 
 Setup and update read [skills.json](../skills/skills.json). They link local skills directly. For community skills they fetch the pinned Git revisions into `.wizzhq/` and link the selected folders into `~/.agents/skills/`. Update uses the pins in your local checkout. To change versions, [review the source and edit the pin](../skills/README.md#maintain-your-fork).
 
 **Moving your clone?** Run uninstall before moving it, then run setup from the new location. Keep the ignored `memory/` and `.wizzhq/` folders with the clone.
+
+See [settings](../settings/README.md) to inspect or change skills and agent rules.
 
 ## Connect your fork
 
@@ -27,10 +29,11 @@ Sync needs Python's [cryptography package](https://cryptography.io/en/latest/fer
 
 ```bash
 python3 scripts/memory.py connect
-python3 scripts/memory.py save
+python3 scripts/memory.py status
+python3 scripts/memory.py push --all
 ```
 
-Connect binds this checkout to `origin` and prints the path to a new encryption key outside the repo. Save copies your current notes into an encrypted snapshot on the separate `wizzhq-memory` branch. Review the folder before the first save. Git never needs to stage your Markdown or change the checked-out branch.
+Connect binds this checkout to `origin` and prints the path to a new encryption key outside the repo. Push copies your current notes into an encrypted snapshot on the separate `wizzhq-memory` branch. Review the folder before the first save. Git never needs to stage your Markdown or change the checked-out branch.
 
 Store the key from `~/.config/wizzhq/<owner>--<repo>.key` in a password manager. The filename uses lowercase names. Anyone with the key and the branch can decrypt its history. Deleting a note does not erase past snapshots.
 
@@ -40,20 +43,30 @@ Store the key from `~/.config/wizzhq/<owner>--<repo>.key` in a password manager.
 
 Clone the **same fork**, run setup and authenticate Git. Restore your key privately at the same path relative to your home folder. Set file permissions to `600`. Run `python3 scripts/memory.py connect` to restore notes. Use `$sync-memory` or `python3 scripts/memory.py pull` for subsequent refreshes. A pull never uploads local edits.
 
+### Read GitHub memory
+
+Use `$github-memory` in chat or run the commands below in a private terminal. These read GitHub without changing your Markdown. The last command prints the selected note.
+
+```bash
+python3 scripts/memory.py status
+python3 scripts/memory.py remote
+python3 scripts/memory.py remote projects/orbit.md
+```
+
 ### Manual edits
 
 `$remember` saves the notes it changes after each edit batch. For manual edits, use a scoped save or run the watcher in a terminal.
 
 ```bash
-python3 scripts/memory.py save projects/orbit.md
+python3 scripts/memory.py push projects/orbit.md
 python3 scripts/memory.py watch
 ```
 
-Watch runs until stopped with Ctrl+C. It saves pending changes at startup and checks for edits every three seconds. An unscoped save includes additions, edits and deletions. Only `user.md` and direct Markdown children of `projects/` and `misc/` sync. Use simple filenames like `my-project.md`. Keep passwords and secrets elsewhere.
+Watch runs until stopped with Ctrl+C. It saves pending changes at startup and checks for edits every three seconds. Use `push --all` only to publish all additions, edits and deletions. A push also refreshes nonconflicting incoming changes. Only `user.md` and direct Markdown children of `projects/` and `misc/` sync. Use simple filenames like `my-project.md`. Keep passwords and secrets elsewhere.
 
 ### Conflicts and offline work
 
-Local edits remain on disk after a failed push. Retry `save` when online. The watcher stops on errors. Different files can sync independently. If both devices changed the same file, sync stops before overwriting either version.
+Local edits remain on disk after a failed push. Retry the scoped push when online. The watcher stops on errors. Different files can sync independently. If both devices changed the same file, sync stops before overwriting either version.
 
 1. Preserve your local edits outside the synced folder. Use `python3 scripts/memory.py compare projects/orbit.md` in a private terminal to view the GitHub version.
 2. Match the local file to the remote version, then run `pull` to establish a common baseline. If the remote deleted the note, remove the local copy only after backing it up.

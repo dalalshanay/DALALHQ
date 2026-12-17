@@ -7,8 +7,9 @@ trap 'rm -rf "$tmp"' EXIT
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
 export HOME="$tmp/test home" GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
+export CODEX_HOME="$HOME/.codex"
 mkdir -p "$HOME" "$tmp/fork"
-cp -R .gitignore memory.example skills scripts "$tmp/fork/"
+cp -R AGENTS.md .gitignore memory.example skills scripts "$tmp/fork/"
 cd "$tmp/fork"
 git init -q
 links="$HOME/.agents/skills"
@@ -24,10 +25,37 @@ echo personal >> memory/user.md
 scripts/setup.sh
 test -L "$links/remember"
 test -L "$links/sync-memory"
+test -L "$links/github-memory"
+test -L "$links/swarm"
+scripts/settings.sh | grep -q 'Memory: local only'
+scripts/settings.sh --rules on --dry-run
+test ! -e "$CODEX_HOME/AGENTS.md"
+scripts/settings.sh --rules on
+test "$CODEX_HOME/AGENTS.md" -ef AGENTS.md
+scripts/settings.sh --rules off
+echo existing > "$CODEX_HOME/AGENTS.md"
+if scripts/settings.sh --rules on 2>/dev/null; then exit 1; fi
+scripts/settings.sh --rules off
+grep -qx existing "$CODEX_HOME/AGENTS.md"
+rm "$CODEX_HOME/AGENTS.md"
+scripts/settings.sh --rules on
 test -d memory/projects
 test -d memory/misc
 test ! -e "$links/design-ui"
 test ! -e "$links/test-and-fix"
+
+cp skills/skills.json "$tmp/defaults.json"
+scripts/settings.sh --enable design-ui --dry-run
+if scripts/settings.sh --enable fake-skill 2>/dev/null; then exit 1; fi
+if scripts/settings.sh --enable design-ui --disable design-ui 2>/dev/null; then exit 1; fi
+cmp "$tmp/defaults.json" skills/skills.json
+scripts/settings.sh --enable design-ui
+scripts/update.sh
+test "$links/design-ui" -ef skills/design-ui
+scripts/settings.sh --disable design-ui
+scripts/update.sh
+test ! -L "$links/design-ui"
+cmp "$tmp/defaults.json" skills/skills.json
 
 # Local workflows need no network and survive a catalog refresh.
 scripts/setup.sh --pack workflows
@@ -39,6 +67,9 @@ done
 scripts/uninstall.sh
 test ! -L "$links/design-ui"
 test ! -L "$links/test-and-fix"
+test ! -L "$CODEX_HOME/AGENTS.md"
+test ! -L "$links/github-memory"
+test ! -L "$links/swarm"
 scripts/setup.sh
 
 mkdir -p "$tmp/source/skills/demo"

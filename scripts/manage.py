@@ -12,8 +12,9 @@ from notes import ROOT, MEMORY, initialize
 
 CACHE = ROOT / ".wizzhq"
 LINKS = Path.home() / ".agents/skills"
-BUILTINS = {name: ROOT / "skills" / name for name in ("remember", "sync-memory")}
+BUILTINS = {name: ROOT / "skills" / name for name in ("remember", "sync-memory", "github-memory", "swarm")}
 CATALOG = ROOT / "skills/skills.json"
+RULES = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "AGENTS.md"
 
 
 def git(folder, *args):
@@ -82,17 +83,89 @@ def managed(link):
     )
 
 
+def rule_linked():
+    return RULES.is_symlink() and Path(os.readlink(RULES)) == ROOT / "AGENTS.md"
+
+
+def change_rules(enable, dry_run):
+    if enable and os.path.lexists(RULES) and not rule_linked():
+        raise ValueError(f"Existing rules preserved: {RULES}. Merge your preferences manually.")
+    if enable == rule_linked():
+        return
+    print("Link" if enable else "Unlink", RULES)
+    if not dry_run:
+        if enable:
+            RULES.parent.mkdir(parents=True, exist_ok=True)
+            RULES.symlink_to(ROOT / "AGENTS.md")
+        else:
+            RULES.unlink()
+
+
+def settings(catalog, args):
+    skills = list(catalog.get("local", []))
+    for source in catalog["sources"]:
+        skills.extend(source["skills"])
+    if args.rules:
+        if args.enable or args.disable:
+            raise ValueError("Change rules separately from skills.")
+        change_rules(args.rules == "on", args.dry_run)
+        return
+    if not args.enable and not args.disable:
+        print("Built in:", ", ".join(BUILTINS))
+        for flag in (True, False):
+            names = [s["name"] for s in skills if s["enabled"] is flag]
+            print("Enabled:" if flag else "Disabled:", ", ".join(names) or "none")
+        print("Packs:", ", ".join(catalog.get("packs", {})) or "none")
+        print("Codex rules:", "linked" if rule_linked() else "not linked")
+        print("Memory:", "configured" if (CACHE / "memory.json").is_file() else "local only")
+        return
+    if set(args.enable) & set(args.disable):
+        raise ValueError("Choose one setting per skill.")
+    unknown = set(args.enable + args.disable) - {s["name"] for s in skills}
+    if unknown:
+        raise ValueError("Unknown optional skills: " + ", ".join(sorted(unknown)))
+    for skill in skills:
+        if skill["name"] in args.enable + args.disable:
+            skill["enabled"] = skill["name"] in args.enable
+    save_catalog(catalog, args.dry_run)
+    if not args.dry_run:
+        print("Apply selections with ./scripts/update.sh")
+
+
+def save_catalog(catalog, dry_run):
+    contents = json.dumps(catalog, indent=2) + "\n"
+    if contents == CATALOG.read_text():
+        print("Skill settings unchanged.")
+        return
+    if dry_run:
+        print("Would update", CATALOG)
+        return
+    with tempfile.NamedTemporaryFile(mode="w", dir=CATALOG.parent, delete=False) as tmp:
+        tmp.write(contents)
+    os.chmod(tmp.name, CATALOG.stat().st_mode & 0o777)
+    os.replace(tmp.name, CATALOG)
+    print("Saved skill selections in skills/skills.json.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["setup", "update", "uninstall"])
+    parser.add_argument("action", choices=["setup", "update", "uninstall", "settings"])
     parser.add_argument("--pack", action="append", default=[], help="Enable a pack and save its flags (setup only, repeatable)")
     parser.add_argument("--dry-run", action="store_true", help="Preview link changes without writing or fetching")
+    parser.add_argument("--enable", nargs="+", default=[], metavar="SKILL")
+    parser.add_argument("--disable", nargs="+", default=[], metavar="SKILL")
+    parser.add_argument("--rules", choices=["on", "off"], help="Link WIZZHQ rules for Codex across projects")
     args = parser.parse_args()
+    if args.action != "settings" and (args.rules or args.enable or args.disable):
+        parser.error("Use scripts/settings.sh to change preferences")
     if args.pack and args.action != "setup":
         parser.error("--pack is only available during setup")
     desired = {}
     if args.action != "uninstall":
         catalog = json.loads(CATALOG.read_text())
+        if args.action == "settings":
+            settings(catalog, args)
+            return
         for pack in args.pack:
             if pack not in catalog.get("packs", {}):
                 parser.error(f"Unknown pack: {pack}. Choose from {', '.join(catalog.get('packs', {}))}")
@@ -126,14 +199,11 @@ def main():
             if managed(link):
                 link.unlink()
             link.symlink_to(target, target_is_directory=True)
+    if args.action == "uninstall":
+        change_rules(False, args.dry_run)
     if args.pack:
         print("Enable packs in skills/skills.json:", ", ".join(args.pack))
-        if not args.dry_run:
-            with tempfile.NamedTemporaryFile(mode="w", dir=CATALOG.parent, delete=False) as tmp:
-                json.dump(catalog, tmp, indent=2)
-                tmp.write("\n")
-            os.chmod(tmp.name, CATALOG.stat().st_mode & 0o777)
-            os.replace(tmp.name, CATALOG)
+        save_catalog(catalog, args.dry_run)
 
 
 if __name__ == "__main__":
