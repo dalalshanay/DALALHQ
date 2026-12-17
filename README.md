@@ -40,9 +40,34 @@ git check-ignore -v MEMORY.md
 
 The first command preserves an existing file. The second should print the `/MEMORY.md` rule from [.gitignore](.gitignore). If it prints nothing, check your Git settings before adding personal notes.
 
+### 4. Link the skill for Codex
+
+From the same folder, link the [remember skill](skills/remember/SKILL.md) into your [Codex user skills](https://developers.openai.com/codex/skills/). This makes it available across projects in T3 Code when using Codex.
+
+```bash
+mkdir -p "$HOME/.agents/skills"
+link="$HOME/.agents/skills/remember"
+if [ ! -e "$link" ] && [ ! -L "$link" ]; then
+  ln -s "$PWD/skills/remember" "$link"
+fi
+if [[ "$link" -ef "$PWD/skills/remember" ]]; then
+  bash "$link/scripts/memory-path.sh"
+else
+  echo "Check the existing skill at $link"
+fi
+```
+
+The last command should print the absolute path to this clone's `MEMORY.md`. Keep the clone in place. If the link already exists, check where it points before changing it.
+
 ## Write your first memory
 
-Open `MEMORY.md` and add a short entry under **Projects**. Capture the project's purpose and decisions worth carrying into the next chat.
+Open a fresh Codex chat. Describe your project, then send `$remember` to save durable facts from the chat. To limit the update, include a topic or fact.
+
+```text
+$remember only the decisions we made about Orbit
+```
+
+For example, a discussion about a new browser might produce this entry under **Projects** in `MEMORY.md`.
 
 ```markdown
 ### Orbit
@@ -52,9 +77,9 @@ Open `MEMORY.md` and add a short entry under **Projects**. Capture the project's
 - Keep workspaces local so users can switch projects offline.
 ```
 
-Update the same entry when a decision changes. Skip chat transcripts, temporary bugs, and unconfirmed ideas. Keep passwords and tokens out of memory.
+When a decision changes, try `$remember Orbit now targets macOS for its first release.` The skill should update the launch bullet in place. Run it again to check that the fact appears only once.
 
-For now, ask your agent to read the relevant entry. In another project, give it the absolute path printed by `pwd -P` followed by `/MEMORY.md`.
+To recall a fact in another chat, ask the agent to read the relevant entry using the absolute path from step 4. The agent needs access to that folder.
 
 **Back up memory separately.** Git ignores this file, so pushing your fork won't sync it. A fresh clone starts with only the [blank template](MEMORY.example.md).
 
@@ -63,7 +88,7 @@ For now, ask your agent to read the relevant entry. In another project, give it 
 | Part | What it does | Status |
 | --- | --- | --- |
 | Fork and memory | Start a personal setup with a local Markdown file | Ready |
-| `$remember` | Extract confirmed facts from a chat and merge them into existing entries | Next |
-| Skills | Catalog existing community skills and their sources | Planned |
+| `$remember` | Extract confirmed facts from a chat and merge them into existing entries | Ready |
+| Skills | Catalog existing community skills and their sources | Next |
 | MCP servers | Share setup instructions for existing servers and keep credentials local | Planned |
 | Agent settings | Reuse rules and preferences across T3 Code agents | Planned |
