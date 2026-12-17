@@ -1,0 +1,5 @@
+# Personal memory and local credentials
+/MEMORY.md
+.env
+.env.*
+!.env.example
