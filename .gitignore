@@ -4,3 +4,7 @@
 .env.*
 !.env.example
 /.wizzhq/
+
+# Device-local Markdown, including notes restored from GitHub
+/memory/
+__pycache__/

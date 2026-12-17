@@ -8,55 +8,71 @@ Run these commands from the WIZZHQ root. Each script accepts `--dry-run` to prev
 
 | Command | What changes |
 | --- | --- |
-| `./scripts/setup.sh` | Create missing memory, link `$remember`, and add or refresh enabled community skills. |
+| `./scripts/setup.sh` | Create missing memory, link both memory skills, and add or refresh enabled community skills. |
 | `./scripts/update.sh` | Run the same setup and remove this checkout's links for skills you disabled. |
 | `./scripts/uninstall.sh` | Remove this checkout's skill links. Keep your notes, downloaded files, and settings. |
 
 Setup and update read [skills.json](../skills/skills.json). They fetch the pinned Git revisions into `.wizzhq/` and link the selected folders into `~/.agents/skills/`. Update uses the pins in your local checkout. To change versions, [review the source and edit the pin](../skills/README.md#maintain-your-fork).
 
-**Moving your clone?** Run uninstall before moving it, then run setup from the new location. Keep your local `MEMORY.md` with the clone.
+**Moving your clone?** Run uninstall before moving it, then run setup from the new location. Keep the ignored `memory/` and `.wizzhq/` folders with the clone.
 
-## Manual setup
+## Connect your fork
 
-To use only [`$remember`](../skills/remember/SKILL.md) without Python, run these Bash commands from the WIZZHQ root. This works with [Codex user skills](https://developers.openai.com/codex/skills/).
+Start with [quick start](../README.md#quick-start). Until you connect, notes stay local. Check `git remote get-url origin` shows your own GitHub repository. Use SSH or HTTPS with a credential manager that allows pushes. Do not put tokens in the URL.
 
-### Create local memory
+Sync needs Python's [cryptography package](https://cryptography.io/en/latest/fernet/). If `python3 -c "import cryptography"` fails, install the package for the Python interpreter your agent runs. For example, on Debian or Ubuntu use `sudo apt install python3-cryptography` with the system Python.
 
-```bash
-cp -n MEMORY.example.md MEMORY.md
-git check-ignore -v MEMORY.md
-```
-
-The copy preserves existing notes. Check that Git prints the `/MEMORY.md` rule from [.gitignore](../.gitignore) before adding personal information.
-
-### Link the skill
+### First device
 
 ```bash
-mkdir -p "$HOME/.agents/skills"
-link="$HOME/.agents/skills/remember"
-if [[ ! -e "$link" && ! -L "$link" ]]; then
-  ln -s "$PWD/skills/remember" "$link"
-fi
-if [[ "$link" -ef "$PWD/skills/remember" ]]; then
-  bash "$link/scripts/memory-path.sh"
-else
-  echo "Check the existing skill at $link"
-fi
+python3 scripts/memory.py connect
+python3 scripts/memory.py save
 ```
 
-Check that the printed path points to this clone's `MEMORY.md`. Start a fresh Codex chat and [save your first memory](../README.md#save-a-memory).
+Connect binds this checkout to `origin` and prints the path to a new encryption key outside the repo. Save copies your current notes into an encrypted snapshot on the separate `wizzhq-memory` branch. Review the folder before the first save. Git never needs to stage your Markdown or change the checked-out branch.
 
-To undo the manual setup, run this from the same clone. It removes only a matching symbolic link.
+Store the key from `~/.config/wizzhq/<owner>--<repo>.key` in a password manager. The filename uses lowercase names. Anyone with the key and the branch can decrypt its history. Deleting a note does not erase past snapshots.
+
+**Upgrading from MEMORY.md?** The original file remains local and unchanged. Review it, then move selected facts into `memory/user.md`, `memory/projects/<project>.md` and `memory/misc/<topic>.md`. The old file never uploads.
+
+### Another device
+
+Clone the **same fork**, run setup and authenticate Git. Restore your key privately at the same path relative to your home folder. Set file permissions to `600`. Run `python3 scripts/memory.py connect` to restore notes. Use `$sync-memory` or `python3 scripts/memory.py pull` for subsequent refreshes. A pull never uploads local edits.
+
+### Manual edits
+
+`$remember` saves the notes it changes after each edit batch. For manual edits, use a scoped save or run the watcher in a terminal.
 
 ```bash
-link="$HOME/.agents/skills/remember"
-if [[ -L "$link" && "$link" -ef "$PWD/skills/remember" ]]; then
-  unlink "$link"
-fi
+python3 scripts/memory.py save projects/orbit.md
+python3 scripts/memory.py watch
 ```
+
+Watch runs until stopped with Ctrl+C. It saves pending changes at startup and checks for edits every three seconds. An unscoped save includes additions, edits and deletions. Only `user.md` and direct Markdown children of `projects/` and `misc/` sync. Use simple filenames like `my-project.md`. Keep passwords and secrets elsewhere.
+
+### Conflicts and offline work
+
+Local edits remain on disk after a failed push. Retry `save` when online. The watcher stops on errors. Different files can sync independently. If both devices changed the same file, sync stops before overwriting either version.
+
+1. Preserve your local edits outside the synced folder. Use `python3 scripts/memory.py compare projects/orbit.md` in a private terminal to view the GitHub version.
+2. Match the local file to the remote version, then run `pull` to establish a common baseline. If the remote deleted the note, remove the local copy only after backing it up.
+3. Merge the desired edits back and save that file. Restart the watcher if needed.
+
+## Refresh your setup
+
+Commit and push the setup files you want to share on your fork's `main` branch. On the other device, run the following from a clean WIZZHQ checkout on `main`.
+
+```bash
+git pull --ff-only origin main
+./scripts/update.sh --dry-run
+./scripts/update.sh
+python3 scripts/memory.py pull
+```
+
+The scripts update selected skills. Reconnect [MCP servers](../mcps/README.md) locally and review [rules copied to other projects](../settings/README.md). Credentials stay device-specific.
 
 ## Troubleshooting
 
-- **Existing skill preserved** — Inspect the reported path. If you already have that community skill, set its `enabled` flag to `false` and retry. For a previous WIZZHQ link, uninstall from the original clone first.
-- **Memory check failed** — Run `git status --short -- MEMORY.md` and `git check-ignore -v MEMORY.md`. The file must be a regular, untracked, ignored file. If you previously committed notes, ignoring the file leaves those commits intact.
-- **Skill missing in another project** — Run `bash ~/.agents/skills/remember/scripts/memory-path.sh` on the machine where Codex runs. Check the path, confirm the agent can access the clone, and start a new session.
+- **Existing skill preserved** — Inspect the reported path. Disable duplicate community skills or uninstall links from an old checkout before retrying.
+- **Skill missing** — Run setup on the machine hosting Codex and start a new session. Check that the agent has access to this clone.
+- **Wrong key** — Verify the fork and restore the original key. Never overwrite the remote branch to fix an authentication problem.

@@ -13,11 +13,14 @@ cd "$tmp/fork"
 git init -q
 links="$HOME/.agents/skills"
 scripts/setup.sh --dry-run
-test ! -e MEMORY.md && test ! -e "$links" || exit 1
+test ! -e memory && test ! -e "$links" || exit 1
 scripts/setup.sh
-echo personal >> MEMORY.md
+echo personal >> memory/user.md
 scripts/setup.sh
-test "$(bash "$links/remember/scripts/memory-path.sh")" = "$(pwd -P)/MEMORY.md"
+test -L "$links/remember"
+test -L "$links/sync-memory"
+test -d memory/projects
+test -d memory/misc
 
 mkdir -p "$tmp/source/skills/demo"
 git init -q "$tmp/source"
@@ -36,7 +39,8 @@ scripts/update.sh
 test ! -L "$links/demo"
 scripts/uninstall.sh
 test ! -L "$links/remember"
-grep -qx personal MEMORY.md
+test ! -L "$links/sync-memory"
+grep -qx personal memory/user.md
 mkdir "$links/remember"
 if scripts/setup.sh; then exit 1; fi
 scripts/uninstall.sh

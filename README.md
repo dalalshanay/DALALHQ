@@ -6,7 +6,7 @@
 
 <p align="center">
   A forkable setup for <a href="https://t3.codes">T3 Code</a> agents.<br>
-  Share your skills and settings. Keep your project memory local.
+  One GitHub fork for your coding setup and encrypted memory.
 </p>
 
 <p align="center">
@@ -19,9 +19,9 @@
 
 ## Quick start
 
-Start with **Codex in T3 Code**. You'll need Git, Bash, and Python 3.9+ on Linux, macOS, or WSL. You can also [set up memory without Python](scripts/README.md#manual-setup).
+Start with **Codex in T3 Code**. You'll need Git, Bash, and Python 3.9+ on Linux, macOS, or WSL. For sync, install [cryptography](scripts/README.md#connect-your-fork) and authenticate Git on each device.
 
-1. On GitHub, select **Fork**, choose your account, then select **Create fork**.
+1. On GitHub, select **Fork**, choose your account, keep **Copy the main branch only** selected, then select **Create fork**. If you own WIZZHQ, use your existing repository.
 2. In your fork, select **Code** and copy the HTTPS URL. Replace `YOUR-FORK-URL` below.
 
    ```bash
@@ -36,35 +36,44 @@ Start with **Codex in T3 Code**. You'll need Git, Bash, and Python 3.9+ on Linux
    ./scripts/setup.sh
    ```
 
-With the default settings, setup creates `MEMORY.md` from the [blank template](MEMORY.example.md) and links [`$remember`](skills/remember/SKILL.md) into your Codex skills. Keep the clone in place so the link works across projects.
+Setup creates your local `memory/` folder and links [`$remember`](skills/remember/SKILL.md) and [`$sync-memory`](skills/sync-memory/SKILL.md) for Codex across projects. Keep this clone in place.
+
+4. [Connect memory to your fork](scripts/README.md#connect-your-fork). On a second device, restore your key before connecting.
+
+   ```bash
+   python3 scripts/memory.py connect
+   ```
 
 > [!IMPORTANT]
-> Your fork stores the setup. Git ignores `MEMORY.md`, so a fresh clone won't contain your notes. Back them up privately. Keep secrets out of both the fork and memory.
+> Back up your encryption key privately. Without it, another device cannot read your encrypted history. Never paste it in chat or add it to Git.
 
 ## Save a memory
 
-Open a new Codex chat in T3 Code. Describe your project in your own words.
+In a fresh Codex chat, describe your project.
 
 > I'm building Orbit, a browser for developers. We're shipping on Linux first. We might support Windows later.
 
-Then send the skill a request.
-
-```text
-$remember only the decisions about Orbit
-```
-
-Under **Projects** in `MEMORY.md`, expect a short entry like this.
+Send `$remember only the decisions about Orbit`. The skill refreshes your notes, updates `memory/projects/orbit.md` and pushes the changes to your connected fork. The Windows idea stays out until confirmed.
 
 ```markdown
-### Orbit
+# Orbit
 
 - A browser for developers.
 - The first release targets Linux.
 ```
 
-The Windows idea stays out until you confirm it. If plans change, send `$remember Orbit will launch on macOS instead of Linux.` The skill updates the existing entry.
+| On your device | What belongs there |
+| --- | --- |
+| `memory/user.md` | Personal information, preferences, goals |
+| `memory/projects/orbit.md` | One file per project with its purpose and decisions |
+| `memory/misc/workflow.md` | Other lasting notes grouped by topic |
 
-**In a later chat**, ask the agent to read Orbit's entry using the absolute path printed during setup. The agent needs access to that folder. Recall is manual.
+**On another device**, run `$sync-memory` to refresh the local files. Ask the agent to read the relevant note when you need it. [Enable automatic saves](scripts/README.md#manual-edits) for edits made outside chat.
+
+## One fork, two branches
+
+- `main` holds your settings, skill selections, MCP catalog and agent rules. [Update the setup on another device](scripts/README.md#refresh-your-setup) after pushing changes.
+- `wizzhq-memory` holds a single encrypted snapshot per commit. This keeps the note text and filenames private even on a public fork. Commit times and snapshot sizes remain visible. Keep this branch separate from `main`.
 
 ## Customize your fork
 

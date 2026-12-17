@@ -8,28 +8,19 @@ import subprocess
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parents[1]
+from notes import ROOT, MEMORY, initialize
+
 CACHE = ROOT / ".wizzhq"
 LINKS = Path.home() / ".agents/skills"
-REMEMBER = ROOT / "skills/remember"
+BUILTINS = {name: ROOT / "skills" / name for name in ("remember", "sync-memory")}
 
 
 def git(folder, *args):
     return subprocess.check_output(["git", "-C", str(folder), *args], text=True).strip()
 
 
-def memory():
-    target = ROOT / "MEMORY.md"
-    if not os.path.lexists(target):
-        git(ROOT, "check-ignore", "-q", "MEMORY.md")
-        template = (ROOT / "MEMORY.example.md").read_bytes()
-        with target.open("xb") as file:
-            file.write(template)
-    subprocess.run(["bash", str(REMEMBER / "scripts/memory-path.sh")], check=True)
-
-
 def selection():
-    result = {"remember": REMEMBER}
+    result = BUILTINS.copy()
     for source in json.loads((ROOT / "skills/skills.json").read_text())["sources"]:
         repo, ref = source["source"], source["ref"]
         if not (re.fullmatch(r"[\w-]+/[\w.-]+", repo) and re.fullmatch("[0-9a-f]{40}", ref)):
@@ -46,7 +37,7 @@ def selection():
 
 
 def prepare(target):
-    if target == REMEMBER:
+    if target in BUILTINS.values():
         return
     owner, repo, ref = target.relative_to(CACHE).parts[:3]
     checkout = CACHE / owner / repo / ref
@@ -66,8 +57,8 @@ def managed(link):
     if not link.is_symlink():
         return False
     target = Path(os.readlink(link))
-    if target == REMEMBER:
-        return link.name == "remember"
+    if target == BUILTINS.get(link.name):
+        return True
     return CACHE in target.parents and ".." not in target.parts and bool(
         re.fullmatch(r"[\w-]+/[\w.-]+/[0-9a-f]{40}/skills/[\w/-]+", str(target.relative_to(CACHE)))
     )
@@ -84,9 +75,9 @@ def main():
         if os.path.lexists(link) and not managed(link):
             raise ValueError(f"Existing skill preserved: {link}. Resolve the conflict before retrying.")
     if desired:
-        print("Check or create local memory:", ROOT / "MEMORY.md", flush=True)
+        print("Check or create local memory:", MEMORY, flush=True)
         if not args.dry_run:
-            memory()
+            initialize()
             for target in desired.values():
                 prepare(target)
             LINKS.mkdir(parents=True, exist_ok=True)
