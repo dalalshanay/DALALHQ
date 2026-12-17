@@ -9,6 +9,7 @@ Run these commands from the WIZZHQ root. Each script accepts `--dry-run` to prev
 | Command | What changes |
 | --- | --- |
 | `./scripts/setup.sh` | Create missing memory, link both memory skills, and add or refresh enabled community skills. |
+| `./scripts/setup.sh --pack essentials` | Add seven skills and save their flags in [skills.json](../skills/skills.json). See [available packs](../skills/README.md#packs). |
 | `./scripts/update.sh` | Run the same setup and remove this checkout's links for skills you disabled. |
 | `./scripts/uninstall.sh` | Remove this checkout's skill links. Keep your notes, downloaded files, and settings. |
 

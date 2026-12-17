@@ -39,6 +39,32 @@ for version in one two; do
   scripts/update.sh
   grep -qx "$version" "$links/demo/SKILL.md"
 done
+# Packs persist only after a successful setup. Overlapping selections are additive.
+python3 - <<'PYTEST'
+import json
+from pathlib import Path
+catalog = Path("skills/skills.json")
+data = json.loads(catalog.read_text())
+data["sources"][0]["skills"][0]["enabled"] = False
+data["packs"] = {"first": ["demo"], "second": ["demo"], "broken": ["missing"]}
+catalog.write_text(json.dumps(data))
+PYTEST
+scripts/update.sh
+test ! -L "$links/demo"
+cp skills/skills.json "$tmp/before.json"
+scripts/setup.sh --pack first --dry-run
+test ! -L "$links/demo"
+for pack in unknown broken; do
+  if scripts/setup.sh --pack "$pack" 2>/dev/null; then exit 1; fi
+done
+mkdir "$links/demo"
+if scripts/setup.sh --pack first 2>/dev/null; then exit 1; fi
+rmdir "$links/demo"
+cmp "$tmp/before.json" skills/skills.json
+scripts/setup.sh --pack first --pack second
+test -L "$links/demo"
+scripts/update.sh
+test -L "$links/demo"
 echo '{"sources":[]}' > skills/skills.json
 scripts/update.sh
 test ! -L "$links/demo"

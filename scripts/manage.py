@@ -13,26 +13,33 @@ from notes import ROOT, MEMORY, initialize
 CACHE = ROOT / ".wizzhq"
 LINKS = Path.home() / ".agents/skills"
 BUILTINS = {name: ROOT / "skills" / name for name in ("remember", "sync-memory")}
+CATALOG = ROOT / "skills/skills.json"
 
 
 def git(folder, *args):
     return subprocess.check_output(["git", "-C", str(folder), *args], text=True).strip()
 
 
-def selection():
+def selection(catalog, packs):
     result = BUILTINS.copy()
-    for source in json.loads((ROOT / "skills/skills.json").read_text())["sources"]:
+    requested = {name for pack in packs for name in catalog["packs"][pack]}
+    for source in catalog["sources"]:
         repo, ref = source["source"], source["ref"]
         if not (re.fullmatch(r"[\w-]+/[\w.-]+", repo) and re.fullmatch("[0-9a-f]{40}", ref)):
             raise ValueError(f"Invalid GitHub source or pin: {repo} {ref}")
         for skill in source["skills"]:
+            name, path = skill["name"], skill["path"]
+            if name in requested:
+                skill["enabled"] = True
             if skill["enabled"] is not True:
                 continue
-            name, path = skill["name"], skill["path"]
             if (not re.fullmatch("[a-z0-9-]+", name) or name in result
                     or not re.fullmatch(r"skills/[\w/-]+", path)):
                 raise ValueError(f"Invalid or duplicate skill: {name} ({path})")
             result[name] = CACHE / repo / ref / path
+    missing = requested.difference(result)
+    if missing:
+        raise ValueError(f"Unknown skills in pack: {', '.join(sorted(missing))}")
     return result
 
 
@@ -67,9 +74,18 @@ def managed(link):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["setup", "update", "uninstall"])
+    parser.add_argument("--pack", action="append", default=[], help="Enable a pack and save its flags (setup only, repeatable)")
     parser.add_argument("--dry-run", action="store_true", help="Preview link changes without writing or fetching")
     args = parser.parse_args()
-    desired = {} if args.action == "uninstall" else selection()
+    if args.pack and args.action != "setup":
+        parser.error("--pack is only available during setup")
+    desired = {}
+    if args.action != "uninstall":
+        catalog = json.loads(CATALOG.read_text())
+        for pack in args.pack:
+            if pack not in catalog.get("packs", {}):
+                parser.error(f"Unknown pack: {pack}. Choose from {', '.join(catalog.get('packs', {}))}")
+        desired = selection(catalog, args.pack)
     for name in desired:
         link = LINKS / name
         if os.path.lexists(link) and not managed(link):
@@ -99,6 +115,14 @@ def main():
             if managed(link):
                 link.unlink()
             link.symlink_to(target, target_is_directory=True)
+    if args.pack:
+        print("Enable packs in skills/skills.json:", ", ".join(args.pack))
+        if not args.dry_run:
+            with tempfile.NamedTemporaryFile(mode="w", dir=CATALOG.parent, delete=False) as tmp:
+                json.dump(catalog, tmp, indent=2)
+                tmp.write("\n")
+            os.chmod(tmp.name, CATALOG.stat().st_mode & 0o777)
+            os.replace(tmp.name, CATALOG)
 
 
 if __name__ == "__main__":

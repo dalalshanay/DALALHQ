@@ -66,6 +66,56 @@
           "name": "handoff",
           "path": "skills/productivity/handoff",
           "enabled": false
+        },
+        {
+          "name": "prototype",
+          "path": "skills/engineering/prototype",
+          "enabled": false
+        },
+        {
+          "name": "research",
+          "path": "skills/engineering/research",
+          "enabled": false
+        },
+        {
+          "name": "to-spec",
+          "path": "skills/engineering/to-spec",
+          "enabled": false
+        },
+        {
+          "name": "improve-codebase-architecture",
+          "path": "skills/engineering/improve-codebase-architecture",
+          "enabled": false
+        },
+        {
+          "name": "domain-modeling",
+          "path": "skills/engineering/domain-modeling",
+          "enabled": false
+        },
+        {
+          "name": "diagnosing-bugs",
+          "path": "skills/engineering/diagnosing-bugs",
+          "enabled": false
+        },
+        {
+          "name": "to-tickets",
+          "path": "skills/engineering/to-tickets",
+          "enabled": false
+        },
+        {
+          "name": "triage",
+          "path": "skills/engineering/triage",
+          "enabled": false
+        },
+        {
+          "name": "teach",
+          "path": "skills/productivity/teach",
+          "enabled": false
+        },
+        {
+          "name": "writing-for-agents",
+          "path": "skills/productivity/writing-for-agents",
+          "enabled": false
         }
       ]
     },
@@ -147,6 +197,167 @@
           "enabled": false
         }
       ]
+    },
+    {
+      "source": "multica-ai/andrej-karpathy-skills",
+      "ref": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "skills": [
+        {
+          "name": "karpathy-guidelines",
+          "path": "skills/karpathy-guidelines",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "ADWilkinson/astack",
+      "ref": "98c2f788e617a4f47cc6fc80e825e8f9938ed598",
+      "skills": [
+        {
+          "name": "deslop",
+          "path": "skills/deslop",
+          "enabled": false
+        },
+        {
+          "name": "dogfood",
+          "path": "skills/dogfood",
+          "enabled": false
+        },
+        {
+          "name": "harden",
+          "path": "skills/harden",
+          "enabled": false
+        },
+        {
+          "name": "context",
+          "path": "skills/context",
+          "enabled": false
+        },
+        {
+          "name": "instrument",
+          "path": "skills/instrument",
+          "enabled": false
+        },
+        {
+          "name": "discoverability",
+          "path": "skills/discoverability",
+          "enabled": false
+        },
+        {
+          "name": "web-design",
+          "path": "skills/web-design",
+          "enabled": false
+        },
+        {
+          "name": "web-graphics",
+          "path": "skills/web-graphics",
+          "enabled": false
+        },
+        {
+          "name": "launch",
+          "path": "skills/launch",
+          "enabled": false
+        },
+        {
+          "name": "oneshot",
+          "path": "skills/oneshot",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "steipete/agent-scripts",
+      "ref": "ee5f52261134b24267290a093c390674bc7c03ff",
+      "skills": [
+        {
+          "name": "skill-cleaner",
+          "path": "skills/skill-cleaner",
+          "enabled": false
+        },
+        {
+          "name": "create-cli",
+          "path": "skills/create-cli",
+          "enabled": false
+        },
+        {
+          "name": "markdown-converter",
+          "path": "skills/markdown-converter",
+          "enabled": false
+        },
+        {
+          "name": "oracle",
+          "path": "skills/oracle",
+          "enabled": false
+        },
+        {
+          "name": "github-deep-review",
+          "path": "skills/github-deep-review",
+          "enabled": false
+        },
+        {
+          "name": "project-structure",
+          "path": "skills/project-structure",
+          "enabled": false
+        },
+        {
+          "name": "agent-transcript",
+          "path": "skills/agent-transcript",
+          "enabled": false
+        },
+        {
+          "name": "codex-debugging",
+          "path": "skills/codex-debugging",
+          "enabled": false
+        }
+      ]
     }
-  ]
+  ],
+  "packs": {
+    "karpathy": [
+      "karpathy-guidelines"
+    ],
+    "pocock": [
+      "prototype",
+      "research",
+      "to-spec",
+      "improve-codebase-architecture",
+      "domain-modeling",
+      "diagnosing-bugs",
+      "to-tickets",
+      "triage",
+      "teach",
+      "writing-for-agents"
+    ],
+    "astack": [
+      "deslop",
+      "dogfood",
+      "harden",
+      "context",
+      "instrument",
+      "discoverability",
+      "web-design",
+      "web-graphics",
+      "launch",
+      "oneshot"
+    ],
+    "steipete": [
+      "skill-cleaner",
+      "create-cli",
+      "markdown-converter",
+      "oracle",
+      "github-deep-review",
+      "project-structure",
+      "agent-transcript",
+      "codex-debugging"
+    ],
+    "essentials": [
+      "karpathy-guidelines",
+      "skill-cleaner",
+      "deslop",
+      "prototype",
+      "research",
+      "dogfood",
+      "markdown-converter"
+    ]
+  }
 }
