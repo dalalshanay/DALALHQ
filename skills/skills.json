@@ -1,0 +1,152 @@
+{
+  "sources": [
+    {
+      "source": "JuliusBrussee/caveman",
+      "ref": "c5fea1e0b4f1a619f1c92f0ca5faa78d746bff97",
+      "skills": [
+        {
+          "name": "caveman",
+          "path": "skills/caveman",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "anthropics/skills",
+      "ref": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "skills": [
+        {
+          "name": "frontend-design",
+          "path": "skills/frontend-design",
+          "enabled": false
+        },
+        {
+          "name": "mcp-builder",
+          "path": "skills/mcp-builder",
+          "enabled": false
+        },
+        {
+          "name": "skill-creator",
+          "path": "skills/skill-creator",
+          "enabled": false
+        },
+        {
+          "name": "webapp-testing",
+          "path": "skills/webapp-testing",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "leonxlnx/taste-skill",
+      "ref": "952435f63acece7d2fcb4b4d3c1786c1c43603e0",
+      "skills": [
+        {
+          "name": "design-taste-frontend",
+          "path": "skills/taste-skill",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "mattpocock/skills",
+      "ref": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "skills": [
+        {
+          "name": "codebase-design",
+          "path": "skills/engineering/codebase-design",
+          "enabled": false
+        },
+        {
+          "name": "grill-me",
+          "path": "skills/productivity/grill-me",
+          "enabled": false
+        },
+        {
+          "name": "handoff",
+          "path": "skills/productivity/handoff",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "obra/superpowers",
+      "ref": "522986dabe61efd8bee711a6ffe30df679cf6195",
+      "skills": [
+        {
+          "name": "brainstorming",
+          "path": "skills/brainstorming",
+          "enabled": false
+        },
+        {
+          "name": "requesting-code-review",
+          "path": "skills/requesting-code-review",
+          "enabled": false
+        },
+        {
+          "name": "systematic-debugging",
+          "path": "skills/systematic-debugging",
+          "enabled": false
+        },
+        {
+          "name": "test-driven-development",
+          "path": "skills/test-driven-development",
+          "enabled": false
+        },
+        {
+          "name": "using-superpowers",
+          "path": "skills/using-superpowers",
+          "enabled": false
+        },
+        {
+          "name": "verification-before-completion",
+          "path": "skills/verification-before-completion",
+          "enabled": false
+        },
+        {
+          "name": "writing-plans",
+          "path": "skills/writing-plans",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "remotion-dev/skills",
+      "ref": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+      "skills": [
+        {
+          "name": "remotion-best-practices",
+          "path": "skills/remotion-best-practices",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "vercel-labs/agent-skills",
+      "ref": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "skills": [
+        {
+          "name": "vercel-react-best-practices",
+          "path": "skills/react-best-practices",
+          "enabled": false
+        },
+        {
+          "name": "web-design-guidelines",
+          "path": "skills/web-design-guidelines",
+          "enabled": false
+        }
+      ]
+    },
+    {
+      "source": "vercel-labs/skills",
+      "ref": "97dc068369c333513f644050f39315cb745d73d4",
+      "skills": [
+        {
+          "name": "find-skills",
+          "path": "skills/find-skills",
+          "enabled": false
+        }
+      ]
+    }
+  ]
+}
