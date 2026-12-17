@@ -36,7 +36,7 @@ Start with **Codex in T3 Code**. You'll need Git, Bash, and Python 3.9+ on Linux
    ./scripts/setup.sh
    ```
 
-Setup creates your local `memory/` folder and links [`$remember`](skills/remember/SKILL.md) and [`$sync-memory`](skills/sync-memory/SKILL.md) for Codex across projects. Keep this clone in place.
+   Setup creates your local `memory/` folder and links [`$remember`](skills/remember/SKILL.md) and [`$sync-memory`](skills/sync-memory/SKILL.md) for Codex across projects. Keep this clone in place.
 
 4. [Connect memory to your fork](scripts/README.md#connect-your-fork). On a second device, restore your key before connecting.
 
@@ -64,9 +64,9 @@ Send `$remember only the decisions about Orbit`. The skill refreshes your notes,
 
 | On your device | What belongs there |
 | --- | --- |
-| `memory/user.md` | Personal information, preferences, goals |
-| `memory/projects/orbit.md` | One file per project with its purpose and decisions |
-| `memory/misc/workflow.md` | Other lasting notes grouped by topic |
+| [`memory/user.md`](memory.example/user.md) | Personal information, preferences, goals |
+| [`memory/projects/orbit.md`](memory.example/projects/orbit.md) | One file per project with its purpose and decisions |
+| [`memory/misc/desk-setup.md`](memory.example/misc/desk-setup.md) | Other lasting notes grouped by topic |
 
 **On another device**, run `$sync-memory` to refresh the local files. Ask the agent to read the relevant note when you need it. [Enable automatic saves](scripts/README.md#manual-edits) for edits made outside chat.
 

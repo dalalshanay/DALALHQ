@@ -78,6 +78,8 @@ def main():
         print("Check or create local memory:", MEMORY, flush=True)
         if not args.dry_run:
             initialize()
+            if (ROOT / "MEMORY.md").is_file():
+                print("Legacy MEMORY.md stays local. Move any notes you want to sync into memory/.")
             for target in desired.values():
                 prepare(target)
             LINKS.mkdir(parents=True, exist_ok=True)

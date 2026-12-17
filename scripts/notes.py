@@ -4,7 +4,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 MEMORY = ROOT / "memory"
-USER_TEMPLATE = "# User\n\n## About me\n\n## Preferences\n\n## Goals\n"
+USER_TEMPLATE = (ROOT / "memory.example/user.md").read_text(encoding="utf-8")
 FOLDERS = ("projects", "misc")
 
 
@@ -27,6 +27,3 @@ def initialize():
     if not user.exists():
         with user.open("x", encoding="utf-8") as f:
             f.write(USER_TEMPLATE)
-    legacy = ROOT / "MEMORY.md"
-    if legacy.is_file() and not legacy.is_symlink() and legacy.read_bytes() != (ROOT / "MEMORY.example.md").read_bytes():
-        print("Older MEMORY.md detected. Review and migrate its notes before enabling sync.")

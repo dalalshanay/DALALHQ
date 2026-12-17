@@ -8,13 +8,18 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 export GIT_CONFIG_GLOBAL="$tmp/gitconfig"
 export HOME="$tmp/test home" GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
 mkdir -p "$HOME" "$tmp/fork"
-cp -R .gitignore MEMORY.example.md skills scripts "$tmp/fork/"
+cp -R .gitignore memory.example skills scripts "$tmp/fork/"
 cd "$tmp/fork"
 git init -q
 links="$HOME/.agents/skills"
 scripts/setup.sh --dry-run
 test ! -e memory && test ! -e "$links" || exit 1
+echo legacy > MEMORY.md
 scripts/setup.sh
+cmp memory.example/user.md memory/user.md
+test ! -e memory/projects/orbit.md
+test ! -e memory/misc/desk-setup.md
+grep -qx legacy MEMORY.md
 echo personal >> memory/user.md
 scripts/setup.sh
 test -L "$links/remember"

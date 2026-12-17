@@ -11,7 +11,7 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 GIT_ALLOW_PROTOCOL=file
 git init -q --bare "$tmp/remote"
 for device in first second; do
   mkdir "$tmp/$device" "$tmp/$device-home"
-  cp -R .gitignore MEMORY.example.md scripts skills "$tmp/$device/"
+  cp -R .gitignore memory.example scripts skills "$tmp/$device/"
   git init -q "$tmp/$device"
   git -C "$tmp/$device" remote add origin "$tmp/remote"
 done
