@@ -1,3 +1,5 @@
+[WIZZHQ](../README.md) / Agent settings
+
 # Shared agent settings
 
 Edit [AGENTS.md](../AGENTS.md) in your fork to change how agents communicate, handle project work, and use memory. These preferences apply to the checkout where the files live. They do not change T3 Code's global settings.
@@ -39,4 +41,4 @@ Start a new session with the intended agent in the target project. Ask it the fo
 
 > Without opening any files, what do the project instructions say to do if the remember skill is unavailable?
 
-Expect a short draft and no guessed memory path. If the answer differs, check which instruction files your provider loads and whether a local override applies. Copying rules does not install [the memory skill](../README.md#3-set-up-memory-and-skills) or connect [MCP servers](../mcps/README.md).
+Expect a short draft and no guessed memory path. If the answer differs, check which instruction files your provider loads and whether a local override applies. Copying rules does not install [the memory skill](../README.md#quick-start) or connect [MCP servers](../mcps/README.md).

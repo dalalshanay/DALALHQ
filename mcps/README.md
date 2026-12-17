@@ -1,3 +1,5 @@
+[WIZZHQ](../README.md) / MCP servers
+
 # MCP servers
 
 Choose one server for a task. [mcps.json](mcps.json) contains 11 optional configurations for T3 Code. All start disabled. Cloning the repo or editing the catalog leaves your running agents unchanged.

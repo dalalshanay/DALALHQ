@@ -1,3 +1,5 @@
+[WIZZHQ](../README.md) / Skills
+
 # Community skills
 
 Pick a skill by task. Each link opens its instructions at the exact revision listed in [skills.json](skills.json). WIZZHQ's own [`$remember`](remember/SKILL.md) works independently.
@@ -55,7 +57,7 @@ In your fork, change `enabled` to `true` for the skills you want in [skills.json
 ./scripts/update.sh
 ```
 
-For example, enable `grill-me`, then open a fresh Codex chat and try `$grill-me Ask me about my project plan.` To remove it, set its flag to `false` and run update again. See [setup management](../README.md#manage-your-setup) for details.
+For example, enable `grill-me`, then open a fresh Codex chat and try `$grill-me Ask me about my project plan.` To remove it, set its flag to `false` and run update again. See [setup management](../scripts/README.md#commands) for details.
 
 ### Maintain your fork
 
