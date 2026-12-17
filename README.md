@@ -4,7 +4,7 @@
 
 A personal setup repo for [T3 Code](https://t3.codes) agents. Fork it once, customize your setup, and keep one local memory file across projects.
 
-[Get started](#get-started) · [Write your first memory](#write-your-first-memory) · [Community skills](skills/README.md) · [Roadmap](#roadmap)
+[Get started](#get-started) · [Write your first memory](#write-your-first-memory) · [Community skills](skills/README.md) · [MCP servers](mcps/README.md) · [Roadmap](#roadmap)
 
 ## Get started
 
@@ -90,5 +90,5 @@ To recall a fact in another chat, ask the agent to read the relevant entry using
 | Fork and memory | Start a personal setup with a local Markdown file | Ready |
 | `$remember` | Extract confirmed facts from a chat and merge them into existing entries | Ready |
 | [Community skills](skills/README.md) | Browse 20 optional skills from eight repositories | Ready |
-| MCP servers | Share setup instructions for existing servers and keep credentials local | Next |
-| Agent settings | Reuse rules and preferences across T3 Code agents | Planned |
+| [MCP servers](mcps/README.md) | Choose from 11 optional server configurations | Ready |
+| Agent settings | Reuse rules and preferences across T3 Code agents | Next |

@@ -1,0 +1,110 @@
+{
+  "servers": [
+    {
+      "name": "context7",
+      "docs": "https://github.com/upstash/context7",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "Authorization": "Bearer ${CONTEXT7_API_KEY}"
+        }
+      }
+    },
+    {
+      "name": "github",
+      "docs": "https://github.com/github/github-mcp-server",
+      "server": {
+        "enabled": false,
+        "url": "https://api.githubcopilot.com/mcp/"
+      }
+    },
+    {
+      "name": "playwright",
+      "docs": "https://github.com/microsoft/playwright-mcp",
+      "server": {
+        "enabled": false,
+        "command": "npx",
+        "args": [
+          "-y",
+          "@playwright/mcp@0.0.87",
+          "--isolated"
+        ]
+      }
+    },
+    {
+      "name": "chrome-devtools",
+      "docs": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "server": {
+        "enabled": false,
+        "command": "npx",
+        "args": [
+          "-y",
+          "chrome-devtools-mcp@1.16.0",
+          "--no-usage-statistics"
+        ]
+      }
+    },
+    {
+      "name": "exa",
+      "docs": "https://docs.exa.ai/reference/exa-mcp",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.exa.ai/mcp"
+      }
+    },
+    {
+      "name": "firecrawl",
+      "docs": "https://docs.firecrawl.dev/mcp-server",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.firecrawl.dev/v2/mcp-oauth"
+      }
+    },
+    {
+      "name": "supabase",
+      "docs": "https://supabase.com/docs/guides/getting-started/mcp",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.supabase.com/mcp?project_ref=YOUR_PROJECT_REF&read_only=true"
+      }
+    },
+    {
+      "name": "figma",
+      "docs": "https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.figma.com/mcp"
+      }
+    },
+    {
+      "name": "shadcn",
+      "docs": "https://ui.shadcn.com/docs/mcp",
+      "server": {
+        "enabled": false,
+        "command": "npx",
+        "args": [
+          "-y",
+          "shadcn@4.24.1",
+          "mcp"
+        ]
+      }
+    },
+    {
+      "name": "cloudflare",
+      "docs": "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.cloudflare.com/mcp"
+      }
+    },
+    {
+      "name": "sentry",
+      "docs": "https://docs.sentry.io/product/sentry-mcp/",
+      "server": {
+        "enabled": false,
+        "url": "https://mcp.sentry.dev/mcp"
+      }
+    }
+  ]
+}
